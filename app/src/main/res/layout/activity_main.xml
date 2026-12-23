@@ -77,14 +77,14 @@
             android:layout_height="wrap_content">
             <RadioButton
                 android:id="@+id/sideWhite"
-                android:text="White"
+                android:text="Brancas"
                 android:textColor="#FFFFFFFF"
                 android:checked="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
             <RadioButton
                 android:id="@+id/sideBlack"
-                android:text="Black"
+                android:text="Pretas"
                 android:textColor="#FFFFFFFF"
                 android:paddingStart="20dp"
                 android:layout_width="wrap_content"
