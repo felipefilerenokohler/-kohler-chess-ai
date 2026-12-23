@@ -100,7 +100,7 @@ public class ScreenCaptureService extends Service {
 
         if (tts == null) {
             tts = new TextToSpeech(getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("pt", "BR"));
+                if (status == TextToSpeech.SUCCESS) {\n                    tts.setLanguage(new Locale("pt", "BR"));\n                    if (Build.VERSION.SDK_INT >= 21) {\n                        for (TextToSpeech.Voice voice : tts.getVoices()) {\n                            String name = voice.getName().toLowerCase(Locale.ROOT);\n                            if (voice.getLocale().getLanguage().equals("pt") && voice.getLocale().getCountry().equalsIgnoreCase("BR") && name.contains("female")) {\n                                tts.setVoice(voice);\n                                break;\n                            }\n                        }\n                    }\n                }
             });
         }
         startInForeground();
@@ -418,7 +418,7 @@ public class ScreenCaptureService extends Service {
             String evalStr = best.mate
                     ? "M" + Math.abs(plyToMate(best.cp))
                     : String.format("%+.2f", best.cp / 100.0);
-            panelEval("YOU (" + userSide + ") " + formatUci(best.uci) + "  " + evalStr);
+            panelEval("SUA VEZ · " + formatUci(best.uci) + "  " + evalStr);
             panelStatus("Sua vez · " + dt + " ms");
             speakBestMove(best.uci);
         } catch (Exception e) {
