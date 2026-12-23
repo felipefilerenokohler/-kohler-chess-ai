@@ -340,22 +340,14 @@ public class ScreenCaptureService extends Service {
                     + " changes=" + m.changeCount);
 
             if (m.kind == MoveAnalyzer.Kind.UNKNOWN || m.mover == null) {
-                if (candidateRepeats >= 5) {
-                    char[][] forced = forceValidGrid(grid);
-                    if (forced != null) {
-                        confirmedGrid = forced;
-                        classifier.commitConfirmed(confirmedGrid, bmp, board);
-                        observedStm = userSide;
-                        candidateGrid = null;
-                        candidateRepeats = 0;
-                        panelStatus("Forced re-sync");
-                        if (observedStm == userSide) queryEngineAndRender(board, bmp);
-                    } else {
-                        panelStatus("Position unclear · " + m.changeCount + " changed");
-                    }
-                } else {
-                    panelStatus("Unclear change · " + m.changeCount + " sq");
-                }
+                // Never accept a visually uncertain board as the new game state.
+                // A guessed re-sync can create an impossible position and make
+                // Stockfish recommend moves for a board that is not on screen.
+                OverlayService.clearAll();
+                currentArrows.clear();
+                lastDisplayedArrowFen = "";
+                panelEval("");
+                panelStatus("Position uncertain · keep previous position and recalibrate");
                 return;
             }
 
@@ -390,12 +382,6 @@ public class ScreenCaptureService extends Service {
             if (img != null) try { img.close(); } catch (Exception ignored) {}
             busy = false;
         }
-    }
-
-    private char[][] forceValidGrid(char[][] grid) {
-        FenBuilder.Validation v = FenBuilder.validate(
-                classifier.bootstrapSide() == Side.BLACK ? FenBuilder.flip(grid) : grid);
-        return v.ok ? grid : null;
     }
 
     private void queryEngineAndRender(BoardDetector.Board board, Bitmap currentBitmap) {
