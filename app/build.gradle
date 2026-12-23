@@ -3,7 +3,7 @@ plugins {
 }
 android {
     namespace 'com.kohler.chessai'
-    compileSdk 35
+    compileSdk 34
     defaultConfig {
         applicationId 'com.kohler.chessai'
         minSdk 26
