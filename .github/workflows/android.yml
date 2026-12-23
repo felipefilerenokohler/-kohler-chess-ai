@@ -22,10 +22,8 @@ jobs:
           npm pack stockfish@19.0.2
           mkdir -p /tmp/stockfish-package
           tar -xzf stockfish-19.0.2.tgz -C /tmp/stockfish-package
-          find /tmp/stockfish-package -name 'stockfish-19-lite-single.js' -exec cp {} app/src/main/assets/ \\;
-          find /tmp/stockfish-package -name 'stockfish-19-lite-single.wasm' -exec cp {} app/src/main/assets/ \\;
-          test -s app/src/main/assets/stockfish-19-lite-single.js
-          test -s app/src/main/assets/stockfish-19-lite-single.wasm
+          cp /tmp/stockfish-package/package/bin/stockfish-19-lite-single.js app/src/main/assets/
+          cp /tmp/stockfish-package/package/bin/stockfish-19-lite-single.wasm app/src/main/assets/
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
