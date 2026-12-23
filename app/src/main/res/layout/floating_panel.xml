@@ -65,7 +65,7 @@
             android:contentDescription="Pausar"/>
 
         <ImageButton
-            android:id="@+id/panelParar"
+            android:id="@+id/panelStop"
             android:background="@drawable/panel_btn_stop"
             android:src="@android:drawable/ic_menu_close_clear_cancel"
             android:layout_width="34dp"
