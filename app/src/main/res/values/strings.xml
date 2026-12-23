@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">KOHLER CHESS AI</string>
+    <string name="tagline">Assistente de xadrez para Chess.com • Stockfish 18</string>
+    <string name="start">Começar a observar</string>
+    <string name="stop">Parar</string>
+    <string name="grant_overlay">Permitir janela flutuante</string>
+    <string name="overlay_granted">Janela flutuante permitida ✓</string>
+    <string name="status_idle">Parado</string>
+    <string name="status_running">Observando a tela — veja o painel flutuante</string>
+    <string name="notif_channel">KOHLER CHESS AI Service</string>
+    <string name="notif_title">KOHLER CHESS AI is watching</string>
+    <string name="notif_text">Toque em Parar no painel para encerrar</string>
+    <string name="how_it_works">Como funciona a detecção automática</string>
+    <string name="how_it_works_body">1. Escolha suas peças (brancas ou pretas).\n2. Inicie uma partida nova e deixe o tabuleiro na posição inicial para calibrar.\n3. Permita a janela flutuante e a captura de tela.\n4. O app aprende o visual das peças.\n5. As setas e a voz aparecem na sua vez.\n6. Se trocar o tema ou virar o tabuleiro, toque em recalibrar.</string>
+</resources>
