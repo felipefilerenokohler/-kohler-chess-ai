@@ -100,7 +100,18 @@ public class ScreenCaptureService extends Service {
 
         if (tts == null) {
             tts = new TextToSpeech(getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS) {\n                    tts.setLanguage(new Locale("pt", "BR"));\n                    if (Build.VERSION.SDK_INT >= 21) {\n                        for (TextToSpeech.Voice voice : tts.getVoices()) {\n                            String name = voice.getName().toLowerCase(Locale.ROOT);\n                            if (voice.getLocale().getLanguage().equals("pt") && voice.getLocale().getCountry().equalsIgnoreCase("BR") && name.contains("female")) {\n                                tts.setVoice(voice);\n                                break;\n                            }\n                        }\n                    }\n                }
+                if (status == TextToSpeech.SUCCESS) {
+                    tts.setLanguage(new Locale("pt", "BR"));
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        for (TextToSpeech.Voice voice : tts.getVoices()) {
+                            String name = voice.getName().toLowerCase(Locale.ROOT);
+                            if (voice.getLocale().getLanguage().equals("pt") && voice.getLocale().getCountry().equalsIgnoreCase("BR") && name.contains("female")) {
+                                tts.setVoice(voice);
+                                break;
+                            }
+                        }
+                    }
+                }
             });
         }
         startInForeground();
