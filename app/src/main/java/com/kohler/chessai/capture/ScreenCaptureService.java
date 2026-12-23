@@ -23,6 +23,7 @@ import android.os.IBinder;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import java.util.Locale;
 import android.view.WindowManager;
 
@@ -103,7 +104,7 @@ public class ScreenCaptureService extends Service {
                 if (status == TextToSpeech.SUCCESS) {
                     tts.setLanguage(new Locale("pt", "BR"));
                     if (Build.VERSION.SDK_INT >= 21) {
-                        for (TextToSpeech.Voice voice : tts.getVoices()) {
+                        for (Voice voice : tts.getVoices()) {
                             String name = voice.getName().toLowerCase(Locale.ROOT);
                             if (voice.getLocale().getLanguage().equals("pt") && voice.getLocale().getCountry().equalsIgnoreCase("BR") && name.contains("female")) {
                                 tts.setVoice(voice);
