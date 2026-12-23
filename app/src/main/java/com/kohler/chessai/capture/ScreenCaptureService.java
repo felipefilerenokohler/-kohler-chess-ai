@@ -365,6 +365,7 @@ public class ScreenCaptureService extends Service {
             candidateRepeats = 0;
 
             panelStatus(m.mover + " played " + m.kind);
+            speakDetectedMove(m);
 
             if (observedStm == userSide) {
                 queryEngineAndRender(board, bmp);
@@ -382,6 +383,20 @@ public class ScreenCaptureService extends Service {
             if (img != null) try { img.close(); } catch (Exception ignored) {}
             busy = false;
         }
+    }
+
+    private void speakDetectedMove(MoveAnalyzer.Result move) {
+        if (tts == null || move == null || move.mover == null) return;
+        String side = move.mover == Side.WHITE ? "Brancas" : "Pretas";
+        String action;
+        switch (move.kind) {
+            case CAPTURE: action = "capturaram"; break;
+            case CASTLE: action = "fizeram roque"; break;
+            case EN_PASSANT: action = "fizeram captura en passant"; break;
+            case PROMOTION: action = "promoveram um peão"; break;
+            default: action = "jogaram"; break;
+        }
+        tts.speak(side + " " + action + ".", TextToSpeech.QUEUE_ADD, null, "kohler_move_" + System.currentTimeMillis());
     }
 
     private void queryEngineAndRender(BoardDetector.Board board, Bitmap currentBitmap) {
@@ -545,7 +560,7 @@ public class ScreenCaptureService extends Service {
         if (tts == null || uci == null || uci.length() < 4) return;
         String spoken = "Sua vez. Melhor jogada: da casa " + uci.substring(0,2) + " para " + uci.substring(2,4) + ".";
         if (uci.length() > 4) spoken += " Promoção de peça.";
-        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "kohler_best_move");
+        tts.speak(spoken, TextToSpeech.QUEUE_ADD, null, "kohler_best_move_" + System.currentTimeMillis());
     }
 
     private void panelStatus(String s) {
