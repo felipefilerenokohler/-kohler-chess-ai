@@ -580,11 +580,10 @@ public class ScreenCaptureService extends Service {
                 Math.round((board.top  + board.side) * capToScreenY));
     }
 
-    private void speakBestMove(String uci) {
-        if (tts == null || uci == null || uci.length() < 4) return;
-        String spoken = "Sua vez. Melhor jogada: da casa " + uci.substring(0,2) + " para " + uci.substring(2,4) + ".";
-        if (uci.length() > 4) spoken += " Promoção de peça.";
-        tts.speak(spoken, TextToSpeech.QUEUE_ADD, null, "kohler_best_move_" + System.currentTimeMillis());
+    private void speakCoach(List<StockfishEngine.Pv> pvs) {
+        if (tts == null || pvs == null || pvs.isEmpty()) return;
+        String spoken = "Sua vez. " + MoveCoach.explain(pvs);
+        tts.speak(spoken, TextToSpeech.QUEUE_ADD, null, "kohler_coach_" + System.currentTimeMillis());
     }
 
     private void panelStatus(String s) {
