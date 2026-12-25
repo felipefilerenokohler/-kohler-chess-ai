@@ -32,6 +32,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.kohler.chessai.R;
 import com.kohler.chessai.engine.StockfishEngine;
+import com.kohler.chessai.history.GameHistoryStore;
 import com.kohler.chessai.overlay.ArrowOverlayView;
 import com.kohler.chessai.overlay.FloatingPanel;
 import com.kohler.chessai.overlay.OverlayService;
@@ -69,6 +70,8 @@ public class ScreenCaptureService extends Service {
     private Handler          worker;
 
     private StockfishEngine  engine;
+    private GameHistoryStore history;
+    private int confirmedMoveCount = 0;
     private TextToSpeech tts;
     private boolean engineReady;
     private PieceClassifier  classifier;
@@ -140,6 +143,9 @@ public class ScreenCaptureService extends Service {
         worker = new Handler(workerThread.getLooper());
 
         engine = new StockfishEngine();
+        history = new GameHistoryStore(getApplicationContext());
+        history.startNewGame();
+        confirmedMoveCount = 0;
         classifier = new PieceClassifier();
 
         worker.post(() -> {
@@ -211,6 +217,8 @@ public class ScreenCaptureService extends Service {
 
     private void resetGameState() {
         confirmedGrid = null;
+        confirmedMoveCount = 0;
+        if (history != null) history.startNewGame();
         candidateGrid = null;
         candidateRepeats = 0;
         lastEngineFen = "";
@@ -289,6 +297,9 @@ public class ScreenCaptureService extends Service {
                 OverlayService.setBoardFrameColor(0x6600C853);
                 confirmedGrid = startingGridFor(userSide);
                 observedStm = Side.WHITE;
+                confirmedMoveCount = 0;
+                String initialFen = FenBuilder.build(confirmedGrid, classifier.bootstrapSide(), observedStm);
+                if (history != null && initialFen != null) history.recordPosition(0, "NONE", "START", initialFen);
                 candidateGrid = null;
                 candidateRepeats = 0;
                 panelStatus("Calibrated · you play " + userSide);
@@ -330,7 +341,7 @@ public class ScreenCaptureService extends Service {
             }
             candidateRepeats++;
 
-            if (candidateRepeats < 2) {
+            if (candidateRepeats < 3) {
                 panelStatus("Saw change… confirming");
                 return;
             }
@@ -347,24 +358,33 @@ public class ScreenCaptureService extends Service {
                 currentArrows.clear();
                 lastDisplayedArrowFen = "";
                 panelEval("");
-                panelStatus("Position uncertain · keep previous position and recalibrate");
+                panelStatus("Position uncertain · retrying recognition (move " + (confirmedMoveCount + 1) + ")");
+                candidateGrid = null;
+                candidateRepeats = 0;
                 return;
             }
 
             FenBuilder.Validation v = FenBuilder.validate(
                     classifier.bootstrapSide() == Side.BLACK ? FenBuilder.flip(grid) : grid);
             if (!v.ok) {
-                panelStatus("Position invalid (" + v.reason + ") · keeping previous");
+                panelStatus("Position invalid (" + v.reason + ") · retrying recognition");
+                candidateGrid = null;
+                candidateRepeats = 0;
                 return;
             }
 
             confirmedGrid = grid;
             classifier.commitConfirmed(confirmedGrid, bmp, board);
             observedStm = m.mover == Side.WHITE ? Side.BLACK : Side.WHITE;
+            confirmedMoveCount++;
+            String confirmedFen = FenBuilder.build(confirmedGrid, classifier.bootstrapSide(), observedStm);
+            if (history != null && confirmedFen != null) {
+                history.recordPosition(confirmedMoveCount, m.mover.name(), m.kind.name(), confirmedFen);
+            }
             candidateGrid = null;
             candidateRepeats = 0;
 
-            panelStatus(m.mover + " played " + m.kind);
+            panelStatus(m.mover + " played " + m.kind + " · move " + confirmedMoveCount);
             speakDetectedMove(m);
 
             if (observedStm == userSide) {
@@ -408,7 +428,7 @@ public class ScreenCaptureService extends Service {
             panelStatus("Invalid: " + v.reason);
             return;
         }
-        String fen = FenBuilder.build(confirmedGrid, classifier.bootstrapSide(), userSide);
+        String fen = FenBuilder.build(confirmedGrid, classifier.bootstrapSide(), observedStm);
         if (fen == null) { panelStatus("FEN build failed"); return; }
         if (fen.equals(lastEngineFen)) {
             repushCurrentArrows(board);
@@ -432,7 +452,8 @@ public class ScreenCaptureService extends Service {
                     ? "M" + Math.abs(plyToMate(best.cp))
                     : String.format("%+.2f", best.cp / 100.0);
             panelEval("SUA VEZ · " + formatUci(best.uci) + "  " + evalStr);
-            panelStatus("Sua vez · " + dt + " ms");
+            panelStatus("Sua vez · " + dt + " ms · histórico: " + confirmedMoveCount + " jogadas");
+            if (history != null) history.recordRecommendation(confirmedMoveCount, fen, best.uci, evalStr);
             speakBestMove(best.uci);
         } catch (Exception e) {
             Log.w(TAG, "engine query failed", e);
@@ -511,7 +532,7 @@ public class ScreenCaptureService extends Service {
 
     private String fenOf(char[][] grid) {
         if (grid == null) return "";
-        String f = FenBuilder.build(grid, classifier.bootstrapSide(), userSide);
+        String f = FenBuilder.build(grid, classifier.bootstrapSide(), observedStm);
         return f == null ? "" : f;
     }
 
