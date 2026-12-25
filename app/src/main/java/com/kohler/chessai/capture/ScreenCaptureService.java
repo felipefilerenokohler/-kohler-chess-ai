@@ -32,6 +32,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.kohler.chessai.R;
 import com.kohler.chessai.engine.StockfishEngine;
+import com.kohler.chessai.engine.MoveCoach;
 import com.kohler.chessai.history.GameHistoryStore;
 import com.kohler.chessai.overlay.ArrowOverlayView;
 import com.kohler.chessai.overlay.FloatingPanel;
@@ -455,7 +456,7 @@ public class ScreenCaptureService extends Service {
             panelEval("SUA VEZ · " + formatUci(best.uci) + "  " + evalStr);
             panelStatus("Sua vez · " + dt + " ms · histórico: " + confirmedMoveCount + " jogadas");
             if (history != null) history.recordRecommendation(confirmedMoveCount, fen, best.uci, evalStr);
-            speakBestMove(best.uci);
+            speakCoach(pvs);
         } catch (Exception e) {
             // Keep lastEngineFen unchanged so the continuous sampling loop retries.
             Log.w(TAG, "engine query failed", e);
