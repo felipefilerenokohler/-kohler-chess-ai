@@ -434,8 +434,8 @@ public class ScreenCaptureService extends Service {
             repushCurrentArrows(board);
             return;
         }
-        lastEngineFen = fen;
-
+        // Do not mark this FEN as analyzed until Stockfish returns a usable
+        // result. If the engine fails, the next capture cycle must retry it.
         int think = Prefs.thinkMs(getApplicationContext());
         int multiPv = Math.max(1, Math.min(3, Prefs.multiPv(getApplicationContext())));
         panelStatus("Thinking " + think + " ms…");
@@ -444,6 +444,7 @@ public class ScreenCaptureService extends Service {
             List<StockfishEngine.Pv> pvs = engine.topMoves(fen, think, multiPv);
             long dt = System.currentTimeMillis() - t0;
             if (pvs.isEmpty()) { panelStatus("No legal move"); return; }
+            lastEngineFen = fen;
             currentArrows = buildArrows(pvs, board);
             lastDisplayedArrowFen = fen;
             OverlayService.pushArrows(currentArrows, boardBoundsOnScreen(board));
@@ -456,8 +457,9 @@ public class ScreenCaptureService extends Service {
             if (history != null) history.recordRecommendation(confirmedMoveCount, fen, best.uci, evalStr);
             speakBestMove(best.uci);
         } catch (Exception e) {
+            // Keep lastEngineFen unchanged so the continuous sampling loop retries.
             Log.w(TAG, "engine query failed", e);
-            panelStatus("Engine query failed");
+            panelStatus("Engine query failed · retrying");
         }
     }
 
