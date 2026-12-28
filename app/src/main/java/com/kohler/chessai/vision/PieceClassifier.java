@@ -156,11 +156,19 @@ public class PieceClassifier {
         if (!trained || grid == null) return;
         SquareSampler.Sample[] samples = sampleAll(bmp, board);
         if (samples == null) return;
+        // Learn from every confirmed position, not only the starting setup.
+        // This keeps reference examples for pieces after they move to new squares
+        // and prevents the classifier from relying forever on their initial pixels.
+        templates = samples;
+        if (labels == null) labels = new char[64];
         previousFrame = samples;
         if (previousLabels == null) previousLabels = new char[64];
         for (int r = 0; r < 8; r++) {
             for (int f = 0; f < 8; f++) {
-                previousLabels[r * 8 + f] = grid[r][f] == 0 ? '.' : grid[r][f];
+                char piece = grid[r][f] == 0 ? '.' : grid[r][f];
+                int idx = r * 8 + f;
+                labels[idx] = piece;
+                previousLabels[idx] = piece;
             }
         }
     }
