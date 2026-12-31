@@ -189,6 +189,22 @@ public class ScreenCaptureService extends Service {
                         }
                     }
                     @Override public void onStop() { stopSelf(); }
+                    @Override public void onRefresh() {
+                        if (worker == null) return;
+                        worker.post(() -> {
+                            candidateGrid = null;
+                            candidateRepeats = 0;
+                            lastEngineFen = "";
+                            lastDisplayedArrowFen = "";
+                            currentArrows.clear();
+                            OverlayService.clearArrowsOnly();
+                            drainReader();
+                            panelStatus("Atualizando posição…");
+                            worker.postDelayed(() -> {
+                                if (!paused) sampleOnce();
+                            }, 120);
+                        });
+                    }
                     @Override public void onRecalibrate() {
                         classifier.reset();
                         resetGameState();
