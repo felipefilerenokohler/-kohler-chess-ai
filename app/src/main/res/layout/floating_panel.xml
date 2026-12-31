@@ -73,6 +73,21 @@
             android:contentDescription="Parar"/>
     </LinearLayout>
 
+    <Button
+        android:id="@+id/panelRefresh"
+        android:text="ATUALIZAR JOGADA"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFFFF"
+        android:textStyle="bold"
+        android:textSize="10sp"
+        android:background="@drawable/panel_btn_alt"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:contentDescription="Atualizar reconhecimento e análise da jogada"/>
+
     <LinearLayout
         android:orientation="horizontal"
         android:gravity="center_vertical"
