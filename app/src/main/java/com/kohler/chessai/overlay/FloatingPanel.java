@@ -30,6 +30,7 @@ public class FloatingPanel {
     public interface Listener {
         void onPauseToggle(boolean paused);
         void onStop();
+        void onRefresh();
         void onRecalibrate();
         void onSideChange(Side newSide);
     }
@@ -53,6 +54,7 @@ public class FloatingPanel {
         toggleBtn   = root.findViewById(R.id.panelToggle);
         ImageButton stopBtn  = root.findViewById(R.id.panelStop);
         ImageButton recalBtn = root.findViewById(R.id.panelRecal);
+        View refreshBtn = root.findViewById(R.id.panelRefresh);
 
         toggleBtn.setOnClickListener(v -> {
             paused = !paused;
@@ -66,6 +68,9 @@ public class FloatingPanel {
         });
         recalBtn.setOnClickListener(v -> {
             if (listener != null) listener.onRecalibrate();
+        });
+        refreshBtn.setOnClickListener(v -> {
+            if (listener != null) listener.onRefresh();
         });
         sideWhiteTv.setOnClickListener(v -> chooseSide(Side.WHITE));
         sideBlackTv.setOnClickListener(v -> chooseSide(Side.BLACK));
